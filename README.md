@@ -135,4 +135,4 @@ The tests run offline, against a fake WebDAV server and a stubbed Gemini.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT-0 (MIT No Attribution), the same license ClawHub lists. See [LICENSE](LICENSE).
