@@ -1,5 +1,16 @@
 ---
 name: chompass-meal
+homepage: https://github.com/harryob2/chompass-meal
+metadata:
+  {
+    "openclaw":
+      {
+        "emoji": "🥗",
+        "homepage": "https://github.com/harryob2/chompass-meal",
+        "requires": { "bins": ["python3"] },
+        "primaryEnv": "GEMINI_API_KEY",
+      },
+  }
 description: Log what the user ate into their Chompass calorie tracker, and read or fix their food diary. Use whenever the user tells you what they ate or drank (typed or as a voice note), or sends a photo of a meal, drink, food label, menu or receipt ("had porridge for breakfast", "lunch was a chicken burrito", "just had a coffee", "log ...", "add to Chompass"), asks how many calories or how much protein they've had today or another day, or wants a logged meal changed, moved or deleted.
 ---
 
@@ -9,6 +20,26 @@ The user tracks food in the Chompass app. `chompass-meal` writes entries straigh
 sync file. Gemini does the estimating with Google Search grounding, so branded and chain-restaurant food gets
 official nutrition. It also sees the user's food memory, the last 14 days of their diary, and what's already
 logged today. Every command prints JSON.
+
+## Setup (once, by the user)
+
+`chompass-meal` below means the script bundled with this skill: `python3 {baseDir}/chompass_meal.py`. Some
+users also install it on PATH as `chompass-meal`. It needs:
+
+- **Chompass WebDAV sync** set up in the app (Settings → Sync), with at least one completed sync.
+- **These settings** in `~/.config/chompass-meal/env` (mode 600), in the environment, or in
+  `skills.entries.chompass-meal.env`. See `{baseDir}/chompass-meal.env.example`.
+  - `CHOMPASS_WEBDAV_URL`, `CHOMPASS_WEBDAV_USER`, `CHOMPASS_WEBDAV_PASSWORD` (or `..._PASSWORD_FILE`): the
+    same WebDAV details entered in the app.
+  - `GEMINI_API_KEY` (or `..._FILE`): a Gemini API key. Vertex AI is the alternative: `VERTEX_PROJECT` plus a
+    service account and `pip install google-auth requests`.
+- **Optional:** `CHOMPASS_TZ`, `CHOMPASS_REGION` (e.g. `UK`), `CHOMPASS_USER_NAME`.
+
+Run `chompass-meal check` to verify the setup; it writes nothing. If settings are missing, tell the user which
+ones. Never ask them to paste a password or key into the chat: have them put it in the env file themselves.
+
+Privacy: meal text, photos, voice notes and the last 14 days of the diary go to Google's Gemini API. Everything
+else stays between the script and the user's own WebDAV server.
 
 ## Logging food (the main job)
 

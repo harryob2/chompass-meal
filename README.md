@@ -71,6 +71,13 @@ cp skill/SKILL.md ~/.openclaw/skills/chompass-meal/
 openclaw skills info chompass-meal        # should say Ready
 ```
 
+Or install it from ClawHub, which bundles the script with the skill (run it as
+`python3 <skill folder>/chompass_meal.py`):
+
+```bash
+openclaw skills install @harryob2/chompass-meal
+```
+
 The agent needs a shell/exec tool and must run as the user that owns the config. Photos and voice notes are
 only read from `CHOMPASS_MEDIA_DIRS`, which defaults to `~/.openclaw/media`, where OpenClaw keeps inbound
 chat media. Other agents can use `skill/SKILL.md` as their tool instructions.
