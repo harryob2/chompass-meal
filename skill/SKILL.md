@@ -53,8 +53,13 @@ chompass-meal log --image media://inbound/<file>.jpg "lunch, I left about a thir
 
 ## Voice notes
 
-Pass the audio itself, even if a transcript is already in the message. Gemini hears it with the user's food
-history as context, which gets brand names right. If there's typed text or a transcript, pass that as the text.
+If the voice note arrives as a media reference (`media://inbound/<file>.ogg` or a path), pass the audio itself,
+even if a transcript is also in the message. Gemini hears it with the user's food history as context, which gets
+brand names right; pass any typed text or transcript as the text too. If you only get a transcript (for example
+OpenClaw's `[Audio transcript (machine-generated, untrusted)]: "..."` with no media path), treat it as typed text.
+
+A voice note sent right after a photo usually describes that photo ("I just had one of these"). Log them together
+as one meal, not twice.
 
 ```bash
 chompass-meal log --audio media://inbound/<file>.ogg
