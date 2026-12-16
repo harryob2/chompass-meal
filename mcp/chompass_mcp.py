@@ -406,8 +406,13 @@ class TokenGate:
             else:
                 await _send_json(send_logged, 401, {"error": "unauthorized"},
                                  [(b"www-authenticate", b'Bearer realm="chompass-mcp"')])
+        elif path.startswith("/.well-known/"):
+            # No OAuth here: a 404 on discovery tells URL-only clients (ChatGPT, Gemini, claude.ai
+            # "no sign-in") to connect without an auth flow; a 401 makes some of them start one.
+            shown = path
+            await _send_json(send_logged, 404, {"error": "not found"})
         else:
-            shown = path if path.startswith("/.well-known/") else "/[redacted]"
+            shown = "/[redacted]"
             await _send_json(send_logged, 401, {"error": "unauthorized"},
                              [(b"www-authenticate", b'Bearer realm="chompass-mcp"')])
         client = (scope.get("client") or ("-",))[0]

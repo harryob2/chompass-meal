@@ -131,6 +131,10 @@ class McpServerTests(unittest.TestCase):
         self.assertEqual(self.rpc("tools/list", path=f"/{TOKEN}")[0], 401)
         self.assertEqual(self.http("/", method="GET")[0], 401)
 
+    def test_oauth_discovery_is_404(self):
+        for path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server"):
+            self.assertEqual(self.http(path, method="GET")[0], 404)
+
     def test_bearer_token_works(self):
         status, out = self.rpc("initialize", {
             "protocolVersion": "2025-06-18", "capabilities": {},
