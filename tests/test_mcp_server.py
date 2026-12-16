@@ -136,6 +136,19 @@ class McpServerTests(unittest.TestCase):
             self.assertEqual(self.http(path, method="GET")[0], 404)
         self.assertEqual(self.http(f"/.well-known/oauth-protected-resource/mcp/{TOKEN}", method="GET")[0], 404)
 
+    def test_get_and_delete_are_405_when_authed(self):
+        for m in ("GET", "DELETE", "HEAD"):
+            status, _ = self.http(f"/mcp/{TOKEN}", method=m)
+            self.assertEqual(status, 405, m)
+        self.assertEqual(self.http("/mcp/nope", method="GET")[0], 401)
+
+    def test_log_has_rpc_method_not_params(self):
+        self.call("log_meal", {"description": "secret-porridge-text"})
+        time.sleep(0.2)
+        log = self.log_path.read_text()
+        self.assertIn("rpc=tools/call:log_meal", log)
+        self.assertNotIn("secret-porridge-text", log)
+
     def test_bearer_token_works(self):
         status, out = self.rpc("initialize", {
             "protocolVersion": "2025-06-18", "capabilities": {},

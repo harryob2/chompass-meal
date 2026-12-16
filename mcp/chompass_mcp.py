@@ -387,6 +387,7 @@ class TokenGate:
         started = time.monotonic()
         path, method = scope.get("path", ""), scope.get("method", "")
         status = [0]
+        rpc: list[str] = []
 
         async def send_logged(message):
             if message["type"] == "http.response.start":
@@ -400,9 +401,13 @@ class TokenGate:
             segment = path[len("/mcp/"):].strip("/") if path.startswith("/mcp/") else ""
             shown = "/mcp/[redacted]" if segment else "/mcp"
             authed = self._ok(self._bearer(scope)) or (bool(segment) and "/" not in segment and self._ok(segment))
-            if authed:
+            if authed and method != "POST":
+                # Stateless server: no standalone SSE stream and no session to DELETE. The spec's answer
+                # is 405; the SDK would send 406 or hold a GET open, which some clients treat as a failure.
+                await _send_json(send_logged, 405, {"error": "method not allowed"}, [(b"allow", b"POST")])
+            elif authed:
                 scope = dict(scope, path="/mcp", raw_path=b"/mcp")
-                await self.app(scope, receive, send_logged)
+                await self.app(scope, _rpc_sniffer(receive, rpc), send_logged)
             else:
                 await _send_json(send_logged, 401, {"error": "unauthorized"},
                                  [(b"www-authenticate", b'Bearer realm="chompass-mcp"')])
@@ -417,7 +422,30 @@ class TokenGate:
             await _send_json(send_logged, 401, {"error": "unauthorized"},
                              [(b"www-authenticate", b'Bearer realm="chompass-mcp"')])
         client = (scope.get("client") or ("-",))[0]
-        log.info("%s %s %s %s %.0fms", client, method, shown, status[0], (time.monotonic() - started) * 1000)
+        ua = next((v.decode("latin-1")[:60] for k, v in scope.get("headers") or [] if k == b"user-agent"), "-")
+        log.info("%s %s %s %s %.0fms rpc=%s ua=%r", client, method, shown, status[0],
+                 (time.monotonic() - started) * 1000, ",".join(rpc) or "-", ua)
+
+
+_RPC_METHOD = re.compile(rb'"method"\s*:\s*"([A-Za-z0-9_/.$-]{1,64})"')
+_RPC_TOOL = re.compile(rb'"name"\s*:\s*"([A-Za-z0-9_-]{1,64})"')
+
+
+def _rpc_sniffer(receive, out: list):
+    """Records JSON-RPC method names (and the tool name for tools/call) for the access log.
+    Never params: they carry the user's food text."""
+    async def wrapped():
+        message = await receive()
+        body = message.get("body") or b""
+        if message.get("type") == "http.request" and body and len(out) < 8:
+            for m in _RPC_METHOD.findall(body)[:8]:
+                name = m.decode()
+                if name == "tools/call":
+                    tool = _RPC_TOOL.search(body)
+                    name += f":{tool.group(1).decode()}" if tool else ""
+                out.append(name)
+        return message
+    return wrapped
 
 
 def transport_security(allowed_hosts_env: str | None) -> TransportSecuritySettings:
