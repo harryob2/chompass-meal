@@ -82,6 +82,13 @@ The agent needs a shell/exec tool and must run as the user that owns the config.
 only read from `CHOMPASS_MEDIA_DIRS`, which defaults to `~/.openclaw/media`, where OpenClaw keeps inbound
 chat media. Other agents can use `skill/SKILL.md` as their tool instructions.
 
+### As a remote MCP server
+
+[`mcp/`](mcp/README.md) wraps the CLI in a small remote MCP server (Streamable HTTP, one shared token), so chat
+apps such as Claude, ChatGPT, Gemini CLI and Antigravity can log meals and read or fix the diary from any
+device. Its tools map one-to-one to the commands below. Setup, a systemd unit and client instructions are in
+[`mcp/README.md`](mcp/README.md).
+
 ## Usage
 
 ```bash
@@ -131,7 +138,8 @@ Entries written by this tool have been checked against Chompass's own parse and 
 python3 -m unittest discover tests
 ```
 
-The tests run offline, against a fake WebDAV server and a stubbed Gemini.
+The tests run offline, against a fake WebDAV server and a stubbed Gemini. The MCP server's tests are skipped
+unless the packages in `mcp/requirements.txt` are installed.
 
 ## License
 

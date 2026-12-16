@@ -1,0 +1,4 @@
+# Runtime dependencies of mcp/chompass_mcp.py (Python 3.12). The chompass-meal CLI itself needs none.
+mcp==2.3.0
+uvicorn==0.56.0
+pydantic==2.14.4

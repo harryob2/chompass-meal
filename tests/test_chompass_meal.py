@@ -205,6 +205,18 @@ class ChompassMealTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("401", err)
 
+    def test_real_environment_wins_over_env_file(self):
+        # The MCP server sets CHOMPASS_NOTE per call; an env file that also sets it must not override it.
+        import subprocess
+        env_file = TMP / "note.env"
+        env_file.write_text("CHOMPASS_NOTE=from the env file\nCHOMPASS_REGION=UK\n")
+        env = dict(os.environ, CHOMPASS_MEAL_ENV=str(env_file), CHOMPASS_NOTE="Logged via Test (MCP)")
+        env.pop("CHOMPASS_REGION", None)
+        code = "import chompass_meal as cm; print(cm.NOTE); print(cm.REGION)"
+        out = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True,
+                             cwd=Path(__file__).resolve().parents[1], check=True).stdout.splitlines()
+        self.assertEqual(out, ["Logged via Test (MCP)", "UK"])
+
     def test_prompt_has_no_personal_defaults(self):
         self.assertNotIn("name is", cm.system_prompt())  # no CHOMPASS_USER_NAME set
         self.assertIn("food composition", cm.system_prompt())
