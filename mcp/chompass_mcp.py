@@ -409,7 +409,8 @@ class TokenGate:
         elif path.startswith("/.well-known/"):
             # No OAuth here: a 404 on discovery tells URL-only clients (ChatGPT, Gemini, claude.ai
             # "no sign-in") to connect without an auth flow; a 401 makes some of them start one.
-            shown = path
+            # Clients append the MCP path (with the token) to discovery URLs, so log only the prefix.
+            shown = "/".join(path.split("/")[:3]) + ("/[redacted]" if path.count("/") > 2 else "")
             await _send_json(send_logged, 404, {"error": "not found"})
         else:
             shown = "/[redacted]"

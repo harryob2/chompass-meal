@@ -134,6 +134,7 @@ class McpServerTests(unittest.TestCase):
     def test_oauth_discovery_is_404(self):
         for path in ("/.well-known/oauth-protected-resource", "/.well-known/oauth-authorization-server"):
             self.assertEqual(self.http(path, method="GET")[0], 404)
+        self.assertEqual(self.http(f"/.well-known/oauth-protected-resource/mcp/{TOKEN}", method="GET")[0], 404)
 
     def test_bearer_token_works(self):
         status, out = self.rpc("initialize", {
@@ -157,6 +158,7 @@ class McpServerTests(unittest.TestCase):
     def test_token_never_logged(self):
         self.rpc("tools/list")
         self.rpc("tools/list", path="/mcp/wrong-token-value")
+        self.http(f"/.well-known/oauth-protected-resource/mcp/{TOKEN}", method="GET")
         time.sleep(0.2)
         log = self.log_path.read_text()
         self.assertNotIn(TOKEN, log)
